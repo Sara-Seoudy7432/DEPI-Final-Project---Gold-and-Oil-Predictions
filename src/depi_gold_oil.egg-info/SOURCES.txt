@@ -1,0 +1,9 @@
+README.md
+pyproject.toml
+src/depi_gold_oil/__init__.py
+src/depi_gold_oil/functions.py
+src/depi_gold_oil.egg-info/PKG-INFO
+src/depi_gold_oil.egg-info/SOURCES.txt
+src/depi_gold_oil.egg-info/dependency_links.txt
+src/depi_gold_oil.egg-info/requires.txt
+src/depi_gold_oil.egg-info/top_level.txt

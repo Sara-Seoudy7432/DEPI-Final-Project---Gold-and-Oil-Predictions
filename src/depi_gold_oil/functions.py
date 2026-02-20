@@ -1,5 +1,3 @@
-__all__ = ["clean_market_data", "clean_macro_data"]
-
 import pandas as pd
 
 
@@ -73,6 +71,50 @@ def clean_macro_data(
     # Insert Indicator name
     df.insert(2, "indicator_name", indicator_name)
     # Save if path provided
+    if save_path:
+        df.to_csv(save_path, index=False)
+    return df
+
+
+def expand_monthly_to_daily_for_macro( 
+        df_monthly,
+        date_col="date",
+        value_col="value",
+        indicator_col="indicator_name",
+        country_col="country",
+        end_date=None,
+        save_path=None
+        ):
+    # make a copy
+    df = df_monthly.copy()
+    df[date_col] = pd.to_datetime(df[date_col])
+    df = df.sort_values(date_col)
+
+    # Set start date
+    start_date = "1/1/2016"
+    start_date = pd.to_datetime(start_date)
+
+    # Set end date
+    if end_date is None:
+        end_date = (df[date_col].max() + pd.offsets.MonthEnd(0))
+    else:
+        end_date = pd.to_datetime(end_date)
+
+    # Calendar for business days
+    daily_dates = pd.date_range(start=start_date, end=end_date, freq="B")
+    daily = pd.DataFrame({date_col: daily_dates})
+
+    # Merge + Forward fill
+    df = daily.merge(
+        df[[date_col, value_col, indicator_col, country_col]],
+        on=date_col, how="left"
+        )
+    for col in df.columns:
+        if col == date_col:
+            continue
+        df[col] = df[col].ffill()
+        df[col] = df[col].bfill()
+    # saving path
     if save_path:
         df.to_csv(save_path, index=False)
     return df
